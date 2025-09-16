@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Sanctuary - Income & Outgoing Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .sanctuary-bg {
+            background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+            transition: all 0.5s ease-in-out;
+        }
+        .sanctuary-bg-warning {
+            background: linear-gradient(135deg, #f7b733 0%, #fc4a1a 100%);
+        }
+        .sanctuary-bg-danger {
+            background: linear-gradient(135deg, #e53935 0%, #b71c1c 100%);
+        }
+        .plant {
+            transition: all 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800">Financial Sanctuary</h1>
+            <p class="text-gray-600 mt-2">A creative way to track your income and expenses.</p>
+        </header>
+
+        <!-- Financial Sanctuary Visualization -->
+        <div id="financial-sanctuary" class="sanctuary-bg text-white p-6 rounded-2xl shadow-lg mb-8 text-center flex flex-col justify-center items-center min-h-[300px]">
+             <div class="flex items-end space-x-4">
+                 <div id="plant1" class="plant w-16 h-24 bg-green-300 rounded-t-full"></div>
+                 <div id="plant2" class="plant w-24 h-40 bg-green-400 rounded-t-full"></div>
+                 <div id="plant3" class="plant w-20 h-32 bg-green-300 rounded-t-full"></div>
+            </div>
+            <h2 class="text-3xl font-bold mt-4" id="balance-display">$0.00</h2>
+            <p id="sanctuary-status" class="mt-2 text-lg">Your sanctuary is peaceful.</p>
+        </div>
+
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Add Transaction -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <h2 class="text-2xl font-bold mb-4">Add Transaction</h2>
+                <form id="transaction-form">
+                    <div class="mb-4">
+                        <label for="description" class="block text-gray-700 font-medium mb-2">Description</label>
+                        <input type="text" id="description" class="w-full p-3 bg-gray-100 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., Salary, Groceries" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="amount" class="block text-gray-700 font-medium mb-2">Amount</label>
+                        <input type="number" id="amount" class="w-full p-3 bg-gray-100 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="e.g., 100" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">Type</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center">
+                                <input type="radio" name="type" value="income" class="form-radio h-5 w-5 text-green-500" checked>
+                                <span class="ml-2 text-gray-700">Income</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="type" value="expense" class="form-radio h-5 w-5 text-red-500">
+                                <span class="ml-2 text-gray-700">Expense</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-green-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-600 transition duration-300">Add Transaction</button>
+                </form>
+            </div>
+
+            <!-- Transactions List -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+                    <h2 class="text-2xl font-bold">Monthly Report</h2>
+                    <div class="flex items-center gap-2">
+                        <select id="month-filter" class="p-2 bg-gray-100 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500"></select>
+                        <button id="export-pdf" class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-300">Export PDF</button>
+                    </div>
+                </div>
+                <div id="monthly-summary" class="grid grid-cols-3 gap-4 text-center mb-4 border-b pb-4">
+                    <div>
+                        <p class="text-sm text-gray-500">Income</p>
+                        <p id="monthly-income" class="text-lg font-bold text-green-600">$0.00</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Expense</p>
+                        <p id="monthly-expense" class="text-lg font-bold text-red-600">$0.00</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Net</p>
+                        <p id="monthly-net" class="text-lg font-bold text-gray-800">$0.00</p>
+                    </div>
+                </div>
+                <ul id="transaction-list" class="space-y-4 max-h-80 overflow-y-auto">
+                    <!-- Transactions will be dynamically inserted here -->
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Financial Summary Chart -->
+        <div class="mt-8 bg-white p-6 rounded-2xl shadow-lg">
+            <h2 class="text-2xl font-bold mb-4 text-center">Financial Summary</h2>
+            <div class="w-full h-96 mx-auto">
+                <canvas id="financial-chart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const transactionForm = document.getElementById('transaction-form');
+        const transactionList = document.getElementById('transaction-list');
+        const balanceDisplay = document.getElementById('balance-display');
+        const financialSanctuary = document.getElementById('financial-sanctuary');
+        const sanctuaryStatus = document.getElementById('sanctuary-status');
+        const plant1 = document.getElementById('plant1');
+        const plant2 = document.getElementById('plant2');
+        const plant3 = document.getElementById('plant3');
+        const monthFilter = document.getElementById('month-filter');
+        const exportPdfBtn = document.getElementById('export-pdf');
+        
+        const monthlyIncomeEl = document.getElementById('monthly-income');
+        const monthlyExpenseEl = document.getElementById('monthly-expense');
+        const monthlyNetEl = document.getElementById('monthly-net');
+
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let chart;
+
+        function addTransaction(e) {
+// ... existing code ... -->
+            const transaction = {
+                id: generateID(),
+                description,
+                amount,
+                type,
+                date: new Date().toISOString()
+            };
+
+            transactions.push(transaction);
+            updateLocalStorage();
+// ... existing code ... -->
+            transactionForm.reset();
+        }
+
+        function generateID() {
+// ... existing code ... -->
+        }
+
+        function addTransactionDOM(transaction) {
+            const item = document.createElement('li');
+            item.classList.add('flex', 'justify-between', 'items-center', 'p-4', 'rounded-lg', 'border', transaction.type === 'income' ? 'border-green-200' : 'border-red-200', 'bg-gray-50');
+            
+            const sign = transaction.type === 'income' ? '+' : '-';
+            const date = new Date(transaction.date).toLocaleDateString();
+
+            item.innerHTML = `
+                <div>
+                    <span class="font-medium">${transaction.description}</span>
+                    <p class="text-sm text-gray-500">${date}</p>
+                </div>
+                <div class="flex items-center">
+                    <span class="${transaction.type === 'income' ? 'text-green-600' : 'text-red-600'} font-bold">${sign}$${Math.abs(transaction.amount).toFixed(2)}</span>
+                    <button class="ml-4 text-red-500 hover:text-red-700" onclick="removeTransaction(${transaction.id})">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+            transactionList.appendChild(item);
+        }
+
+        function removeTransaction(id) {
+// ... existing code ... -->
+            updateLocalStorage();
+            init();
+        }
+        
+        function updateValues(filteredTransactions) {
+            const amounts = filteredTransactions.map(transaction => transaction.type === 'income' ? transaction.amount : -transaction.amount);
+            const total = amounts.reduce((acc, item) => (acc += item), 0).toFixed(2);
+            
+            const income = amounts
+                .filter(item => item > 0)
+                .reduce((acc, item) => (acc += item), 0)
+                .toFixed(2);
+            
+            const expense = (amounts
+                .filter(item => item < 0)
+                .reduce((acc, item) => (acc += item), 0) * -1)
+                .toFixed(2);
+
+            const totalBalance = transactions.map(t => t.type === 'income' ? t.amount : -t.amount).reduce((acc, item) => (acc += item), 0).toFixed(2);
+            balanceDisplay.innerText = `$${totalBalance}`;
+            
+            monthlyIncomeEl.textContent = `$${income}`;
+            monthlyExpenseEl.textContent = `$${expense}`;
+            monthlyNetEl.textContent = `$${total}`;
+
+            updateSanctuary(totalBalance, income, expense);
+            updateChart(income, expense);
+        }
+
+        function updateSanctuary(balance, income, expense) {
+            financialSanctuary.classList.remove('sanctuary-bg', 'sanctuary-bg-warning', 'sanctuary-bg-danger');
+
+            const expenseRatio = income > 0 ? expense / income : 1;
+
+// ... existing code ... -->
+            let plant2Height = 160;
+            let plant3Height = 128;
+
+            if (balance > 0) {
+                financialSanctuary.classList.add('sanctuary-bg');
+                sanctuaryStatus.textContent = "Your sanctuary is flourishing!";
+                plant1Height = Math.min(200, 96 + balance/10);
+// ... existing code ... -->
+                 plant3Height = 32;
+            }
+
+            plant1.style.height = `${plant1Height}px`;
+// ... existing code ... -->
+            plant3.style.height = `${plant3Height}px`;
+
+        }
+
+
+        function updateChart(income, expense) {
+// ... existing code ... -->
+                        },
+                        title: {
+                            display: true,
+                            text: 'Monthly Income vs Expenses'
+                        }
+                    }
+                }
+// ... existing code ... -->
+        }
+
+
+        function updateLocalStorage() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        function populateMonthFilter() {
+            const dates = transactions.map(t => new Date(t.date));
+            const uniqueMonths = [...new Set(dates.map(d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`))];
+            uniqueMonths.sort().reverse();
+            
+            monthFilter.innerHTML = '';
+            
+            if (uniqueMonths.length === 0) {
+                const now = new Date();
+                const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                uniqueMonths.push(currentMonth);
+            }
+
+            uniqueMonths.forEach(monthStr => {
+                const option = document.createElement('option');
+                option.value = monthStr;
+                const [year, month] = monthStr.split('-');
+                option.textContent = new Date(year, month - 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+                monthFilter.appendChild(option);
+            });
+        }
+        
+        function getFilteredTransactions() {
+            const selectedMonth = monthFilter.value;
+            if (!selectedMonth) return [];
+            const [year, month] = selectedMonth.split('-').map(Number);
+            
+            return transactions.filter(t => {
+                const tDate = new Date(t.date);
+                return tDate.getFullYear() === year && (tDate.getMonth() + 1) === month;
+            });
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const filteredTransactions = getFilteredTransactions();
+            const selectedMonthText = monthFilter.options[monthFilter.selectedIndex].text;
+
+            doc.setFontSize(20);
+            doc.text(`Financial Report - ${selectedMonthText}`, 14, 22);
+
+            const income = filteredTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expense = filteredTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const net = income - expense;
+
+            doc.setFontSize(12);
+            doc.text(`Total Income: $${income.toFixed(2)}`, 14, 35);
+            doc.text(`Total Expense: $${expense.toFixed(2)}`, 14, 42);
+            doc.text(`Net Balance: $${net.toFixed(2)}`, 14, 49);
+
+            const tableColumn = ["Date", "Description", "Type", "Amount"];
+            const tableRows = [];
+
+            filteredTransactions.forEach(t => {
+                const transactionData = [
+                    new Date(t.date).toLocaleDateString(),
+                    t.description,
+                    t.type,
+                    `$${t.amount.toFixed(2)}`
+                ];
+                tableRows.push(transactionData);
+            });
+
+            doc.autoTable({
+                head: [tableColumn],
+                body: tableRows,
+                startY: 55,
+            });
+
+            doc.save(`financial_report_${monthFilter.value}.pdf`);
+        }
+
+        function init() {
+            populateMonthFilter();
+            const filteredTransactions = getFilteredTransactions();
+            
+            transactionList.innerHTML = '';
+            if (filteredTransactions.length > 0) {
+                filteredTransactions.forEach(addTransactionDOM);
+            } else {
+                transactionList.innerHTML = `<li class="text-center text-gray-500 p-4">No transactions for this month.</li>`;
+            }
+
+            updateValues(filteredTransactions);
+        }
+
+        init();
+
+        transactionForm.addEventListener('submit', addTransaction);
+        monthFilter.addEventListener('change', init);
+        exportPdfBtn.addEventListener('click', exportPDF);
+
+    </script>
+</body>
+</html>
+
